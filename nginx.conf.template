@@ -1,5 +1,5 @@
-# Reverse proxy: route by subdomain to web-client or web-admin (HTTP only)
-# Set CLIENT_DOMAIN and ADMIN_DOMAIN (e.g. app.example.com, admin.example.com)
+# Reverse proxy: route by subdomain to web-client, web-admin, or web-partner (HTTP only)
+# Set CLIENT_DOMAIN, ADMIN_DOMAIN, PARTNER_DOMAIN (e.g. app.example.com, admin.example.com, partner.example.com)
 
 # Client (and default for IP/hostname) -> web-client
 server {
@@ -32,5 +32,37 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header Cookie $http_cookie;
         proxy_pass_header Set-Cookie;
+    }
+}
+
+# Partner subdomain -> web-partner
+server {
+    listen 80;
+    server_name ${PARTNER_DOMAIN};
+
+    location / {
+        proxy_pass http://web-partner:80;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie $http_cookie;
+        proxy_pass_header Set-Cookie;
+    }
+}
+
+# SYS Portfolio Report Builder (static) -> sys-report
+server {
+    listen 80;
+    server_name ${SYS_REPORT_DOMAIN};
+
+    location / {
+        proxy_pass http://sys-report:80;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
